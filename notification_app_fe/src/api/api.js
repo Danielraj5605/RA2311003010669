@@ -1,5 +1,14 @@
-const API = "http://localhost:3001/api";
-export const registerUser = (data) => fetch(`${API}/auth/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(r => r.json());
-export const getNotifications = () => fetch(`${API}/notifications`).then(r => r.json());
-export const createNotification = (data) => fetch(`${API}/notifications`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(r => r.json());
-export const deleteNotification = (id) => fetch(`${API}/notifications/${id}`, { method: "DELETE" }).then(r => r.json());
+const API_BASE = "http://localhost:3001/api";
+
+export const getNotifications = (params = {}) => {
+  const query = new URLSearchParams(params).toString();
+  return fetch(`${API_BASE}/notifications${query ? `?${query}` : ""}`).then(r => r.json());
+};
+
+export const getPriorityNotifications = (limit = 10) => {
+  return fetch(`${API_BASE}/notifications/priority?limit=${limit}`).then(r => r.json());
+};
+
+export const markAsSeen = (id) => {
+  return Promise.resolve({ success: true });
+};

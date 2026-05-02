@@ -1,13 +1,8 @@
-# Notification System Design
+# Campus Notifications System
 
-## Architecture
+## Overview
 
-```
-Frontend (Next.js) <--> Backend (Express) <--> Evaluation Service
-       |                    |
-       v                    v
-   Logging             JSON Storage
-```
+Campus notification system with Priority Inbox and filtering capabilities.
 
 ## Components
 
@@ -15,32 +10,42 @@ Frontend (Next.js) <--> Backend (Express) <--> Evaluation Service
 2. **Backend** - Express API on port 3001
 3. **Frontend** - Next.js on port 3000
 
+## Priority Algorithm
+
+Weight assignment:
+| Type | Weight |
+|------|--------|
+| Placement | 3 |
+| Result | 2 |
+| Event | 1 |
+
+Sorting: Weight (desc) → Timestamp (desc)
+
+**How top N is maintained efficiently:**
+1. Sort by weight descending (Placement first)
+2. For same weight, sort by timestamp descending (latest first)
+3. Slice first N
+
+Time complexity: O(n log n). For small campus datasets (hundreds), this is efficient.
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | /api/auth/register | Register user |
-| GET | /api/notifications | Get all notifications |
-| POST | /api/notifications | Create notification |
-| PUT | /api/notifications/:id | Update notification |
-| DELETE | /api/notifications/:id | Delete notification |
+| GET | /api/notifications | Get all (supports ?limit&page¬ification_type) |
+| GET | /api/notifications/priority | Get top N priority (supports ?limit) |
 | GET | /health | Health check |
 
-## Database Schema
+## Frontend Features
 
-**Users:** id, email, name, mobileNo, githubUsername, rollNo, accessToken, createdAt
-
-**Notifications:** id, userId, title, message, type (email/sms/push), status (pending/sent/failed), scheduledAt, createdAt
-
-## External APIs
-
-**Registration:** `POST http://20.207.122.201/evaluation-service/register`
-
-**Logging:** `POST http://20.207.122.201/evaluation-service/logs`
+- **All Tab**: View all notifications with pagination
+- **Priority Tab**: View top N important notifications
+- **Filter**: By notification type (Event/Result/Placement)
+- **Seen/Unseen**: Visual indicator, click to mark as seen
+- **Responsive**: Works on mobile and desktop
 
 ## Tech Stack
 
-- Backend: Node.js + Express (JavaScript)
-- Frontend: Next.js + React (JavaScript)
-- Storage: JSON file
-- Styling: Vanilla CSS
+- Backend: Node.js + Express
+- Frontend: Next.js + React
+- Styling: Plain CSS (responsive)

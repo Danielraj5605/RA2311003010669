@@ -1,18 +1,21 @@
-const LOG_API_URL = "http://20.207.122.201/evaluation-service/logs";
+const LOG_API = "http://20.207.122.201/evaluation-service/logs";
 
 async function Log(stack, level, packageName, message) {
   try {
-    const response = await fetch(LOG_API_URL, {
+    const res = await fetch(LOG_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ stack, level, package: packageName, message }),
     });
-    return response.ok ? await response.json() : null;
-  } catch (error) {
-    console.error("[Log] Failed:", error);
+    return res.ok ? await res.json() : null;
+  } catch (e) {
+    console.error("[Log] Error:", e);
     return null;
   }
 }
 
-export { Log, logInfo: (p, m) => Log("frontend", "info", p, m), logError: (p, m) => Log("frontend", "error", p, m) };
+function logInfo(p, m) { return Log("backend", "info", p, m); }
+function logError(p, m) { return Log("backend", "error", p, m); }
+
+export { Log, logInfo, logError };
 export default Log;
